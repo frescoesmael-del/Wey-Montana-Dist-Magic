@@ -1,0 +1,10 @@
+{
+  "name": "WEY MONTANA DIST MAGIC",
+  "short_name": "WM DIST MAGIC",
+  "description": "Cria, prepara e lança a tua música.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090909",
+  "theme_color": "#090909",
+  "icons": []
+}
