@@ -1,6 +1,5 @@
 // Configuração pública do Supabase para o frontend.
-// Substitui pelos dados do teu projeto em Supabase > Project Settings > API.
-// A chave anon/publishable pode estar no frontend quando as políticas RLS estão ativas.
-// NUNCA coloques aqui a chave service_role ou qualquer segredo privado.
-window.WM_SUPABASE_URL = "TEU_PROJECT_URL";
-window.WM_SUPABASE_ANON_KEY = "TUA_ANON_OU_PUBLISHABLE_KEY";
+// A chave publishable é própria para uso no navegador.
+// Mantém as políticas RLS ativas e nunca coloques aqui uma chave sb_secret ou service_role.
+window.WM_SUPABASE_URL = "https://bicnjiqcgnyriagshurb.supabase.co";
+window.WM_SUPABASE_ANON_KEY = "sb_publishable_G4fYEMXHE7a07e7axLMA4g_MI_Bb_Od";
