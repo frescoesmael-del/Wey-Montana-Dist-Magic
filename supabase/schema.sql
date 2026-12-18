@@ -47,3 +47,52 @@ create policy "Users can create own submissions" on public.release_submissions
 
 -- Não permitir que utilizadores alterem o estado de distribuição.
 -- Alterações administrativas devem ser feitas por backend seguro com service_role.
+
+
+-- Criar automaticamente o perfil quando uma conta é registada.
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.profiles (id, display_name, artist_name, role)
+  values (
+    new.id,
+    nullif(trim(new.raw_user_meta_data ->> 'display_name'), ''),
+    nullif(trim(new.raw_user_meta_data ->> 'artist_name'), ''),
+    case
+      when new.raw_user_meta_data ->> 'role' in ('artist', 'producer', 'client')
+        then new.raw_user_meta_data ->> 'role'
+      else 'artist'
+    end
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute procedure public.handle_new_user();
+
+-- Impedir que um utilizador altere o seu próprio tipo de perfil.
+create or replace function public.protect_profile_role()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if auth.uid() = old.id and new.role is distinct from old.role then
+    raise exception 'O tipo de conta não pode ser alterado pelo próprio utilizador.';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists protect_profile_role_before_update on public.profiles;
+create trigger protect_profile_role_before_update
+  before update on public.profiles
+  for each row execute procedure public.protect_profile_role();
